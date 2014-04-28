@@ -4,55 +4,55 @@ Once you have a Document, you can use operators to select specific parts of the 
 * \\ - select descendants of the LHS Parent node(s) (Document or Element)
 * \@ - select attributes of the LHS Element node(s)
 
-These operators work on the specific Node types as well as Iterables of those node types.  This allows you to chain several selectors to dig deeper into your DOM.
+These operators work on the specific Node types as well as Selections of those node types.  This allows you to chain several selectors to dig deeper into your DOM.
 
     import org.scalawag.sdom._
     val x1 = XML.parse("""<a><b id="1"/><b id="2"><c>8</c></b><d><b id="3"/></d></a>""")
 
     x1.root \ "b"
 
-    // -> Iterable[Element] = List(Element(<b id="1"/>), Element(<b id="2"><c>8</c></b>))
+    // -> Selection[Element] = Selection(Element(<b id="1"/>), Element(<b id="2"><c>8</c></b>))
 
     x1.root \\ "b"
 
-    // -> Iterable[Element] = List(Element(<b id="1"/>), Element(<b id="2"><c>8</c></b>), Element(<b id="3"/>))
+    // -> Selection[Element] = Selection(Element(<b id="1"/>), Element(<b id="2"><c>8</c></b>), Element(<b id="3"/>))
 
     x1.root.childElements.head \@ "id"
 
-    // -> Iterable[Attribute] = Vector(Attribute(id="1"))
+    // -> Selection[Attribute] = Selection(Attribute(id="1"))
 
     x1 \\ "b" \ "c"
 
-    // -> Iterable[Element] = List(Element(<c>8</c>))
+    // -> Selection[Element] = Selection(Element(<c>8</c>))
 
 Depending on what you put on the RHS of the selection operator, you'll get a different result type.  There are several built-in selectors:
 
-* * - select all Elements => Iterable[Element]
-* node - selects all Nodes => Iterable[Child]
-* ElementName - selects Elements with the specified name => Iterable[Child]
+* * - select all Elements => Selection[Element]
+* node - selects all Nodes => Selection[Child]
+* ElementName - selects Elements with the specified name => Selection[Child]
 
-The attribute selector (\@) requires an AttributeName on the RHS and returns an Iterable[Attribute].
+The attribute selector (\@) requires an AttributeName on the RHS and returns an Selection[Attribute].
 
 Here are some more examples:
 
     x1 \ "a" \ node
 
-    // -> Iterable[Child] = List(Element(<b>1</b>), Element(<b><c>8</c></b>), Element(<d><b>3</b></d>))
+    // -> Selection[Child] = Selection(Element(<b id="1"/>), Element(<b id="2"><c>8</c></b>), Element(<d><b id="3"/></d>))
 
-Note that the return type above is Iterable[Child] even though all the children are Elements.  This is because they
+Note that the return type above is Selection[Child] even though all the children are Elements.  This is because they
 _could_ have been another type like Text.
 
     x1 \\ "c" \ node
 
-    // -> Iterable[Child] = List(Text(8))
+    // -> Selection[Child] = Selection(Text(8))
 
     x1 \\ node
 
-    // -> Iterable[Child] = List(Element(<a><b id="1"/><b id="2"><c>8</c></b><d><b id="3"/></d></a>), Element(<b id="1"/>), Element(<b id="2"><c>8</c></b>), Element(<c>8</c>), Text(8), Element(<d><b id="3"/></d>), Element(<b id="3"/>))
+    // -> Selection[Child] = Selection(Element(<a><b id="1"/><b id="2"><c>8</c></b><d><b id="3"/></d></a>), Element(<b id="1"/>), Element(<b id="2"><c>8</c></b>), Element(<c>8</c>), Text(8), Element(<d><b id="3"/></d>), Element(<b id="3"/>))
 
     x1 \\ * \@ "id"
 
-    // -> Iterable[Attribute] = List(Attribute(id="1"), Attribute(id="2"), Attribute(id="3"))
+    // -> Selection[Attribute] = Selection(Attribute(id="1"), Attribute(id="2"), Attribute(id="3"))
 
 # Namespaces
 
@@ -74,13 +74,13 @@ As you may have noticed above, there is an implicit conversion from String to El
 
     x2 \ "a"
 
-    // -> Iterable[Child] = List()
+    // -> Selection[Child] = Selection()
 
 This no longer returns anything because it's looking for an element with local name "a" in the namespace "". Our root element is in the namespace "A".  We can once again find the root element by qualifying it with its namespace.
 
     x2 \ ElementName("a","A")
 
-    // -> Iterable[Child] = List(Element(<a xmlns="A">...</a>)
+    // -> Selection[Child] = Selection(Element(<a xmlns="A">...</a>)
 
 That's a perfectly fine way to address the root element.  There are several others.
 
@@ -90,7 +90,7 @@ That's a perfectly fine way to address the root element.  There are several othe
       x2 \ "p:a"
     }
 
-    // -> Iterable[Child] = List(Element(<a xmlns="A">...</a>)
+    // -> Selection[Child] = Selection(Element(<a xmlns="A">...</a>)
 
     {
       // Use of a the default namespace in an implicit Namespaces.
@@ -98,12 +98,12 @@ That's a perfectly fine way to address the root element.  There are several othe
       x2 \ "a"
     }
 
-    // -> Iterable[Child] = List(Element(<a xmlns="A">...</a>)
+    // -> Selection[Child] = Selection(Element(<a xmlns="A">...</a>)
 
     // Use of an explicit namespace (not a prefix)
     x2 \ "{A}a"
 
-    // -> Iterable[Child] = List(Element(<a xmlns="A">...</a>)
+    // -> Selection[Child] = Selection(Element(<a xmlns="A">...</a>)
 
 There is no way to query for the specific prefix used in an XML document.  This is against the philosophy of SDOM which says that the prefix is not semantically significant outside of the document.  It's only used _within the serialized XML document_ to map to a namespace which is valid outside the document.  These selectors are outside the document and have their own prefix mapping within your source code that has nothing to do with the mapping in the document.
 
@@ -119,7 +119,7 @@ Note that, according to the XML specification, attributes with no prefix belong 
       x3 \\ "{}b" \@ "id"
     }
 
-    // -> Iterable[Attribute] = List(Attribute(id="3"))
+    // -> Selection[Attribute] = Selection(Attribute(id="3"))
 
 That selects the "id" attribute in the "" namespace.  Of course, the prefixed and explicit style names still work with attributes.
 
@@ -128,12 +128,12 @@ That selects the "id" attribute in the "" namespace.  Of course, the prefixed an
       x3 \\ "b" \@ "p:id"
     }
 
-    // -> Iterable[Attribute] = List(Attribute(id="2"))
+    // -> Selection[Attribute] = Selection(Attribute(id="2"))
 
     x3 \\ "b" \@ "{NS1}id"
 
-    // -> Iterable[Attribute] = List(Attribute(id="2"))
+    // -> Selection[Attribute] = Selection(Attribute(id="2"))
 
     x3 \\ "b" \@ AttributeName("id","NS1")
 
-    // -> Iterable[Attribute] = List(Attribute(id="2"))
+    // -> Selection[Attribute] = Selection(Attribute(id="2"))
