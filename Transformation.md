@@ -104,15 +104,3 @@ Transformations also allow you to manipulate attributes.
     ( xml %@ "//b/@id" ) transform { case a => Iterable(a.copy(value = a.value * 3)) }
 
     // -> Document(<a><b id="111">A</b><b id="222">A</b><b id="333">A</b></a>)
-
-# transformNodes TODO - REMOVE THIS FROM THE CODE, IT'S USELESS
-
-transformNodes is useful if you want to transform some nodes but the result is not a document for whatever reason.  `transform` is actually just a specialization of this method that assumes the resulting Iterable contains exactly one DocumentSpec.
-
-    import org.scalawag.sdom._
-
-    val xml:ElementSpec = <a><b id="1">A</b><b id="2">A</b><b id="3">A</b></a>
-
-    ( xml \ "a" ) transform { n => Iterable(n,n) }
-
-    // -> Document(<a><b id="1">A</b></a>)
