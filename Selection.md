@@ -1,8 +1,8 @@
 Once you have a Document, you can use operators to select specific parts of the DOM.  SDOM sports the following operators:
 
-* \ - select children of the LHS Parent node(s) (Document or Element)
-* \\ - select descendants of the LHS Parent node(s) (Document or Element)
-* \@ - select attributes of the LHS Element node(s)
+* \\ - select children of the LHS Parent node(s) (Document or Element)
+* \\\\ - select descendants of the LHS Parent node(s) (Document or Element)
+* \\@ - select attributes of the LHS Element node(s)
 
 These operators work on the specific Node types as well as Selections of those node types.  This allows you to chain several selectors to dig deeper into your DOM.
 
